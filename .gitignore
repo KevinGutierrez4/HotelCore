@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+backend/HotelCore.Api/wwwroot/uploads/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Varios
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json
