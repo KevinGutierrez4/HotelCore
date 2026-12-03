@@ -167,7 +167,6 @@ export default function Operaciones() {
   const [params, setParams] = useSearchParams()
   const codigo = params.get('codigo')
   const [modo, setModo] = useState('camara')
-  const [camaraActiva, setCamaraActiva] = useState(false)
   const [manual, setManual] = useState('')
 
   const { data: r, isFetching, error } = useQuery({
@@ -176,13 +175,11 @@ export default function Operaciones() {
   const { data: hoy } = useQuery({ queryKey: ['dashboard'], queryFn: () => get('/reportes/dashboard') })
 
   const leer = useCallback((texto) => {
-    setCamaraActiva(false)
     setParams({ codigo: texto.toUpperCase() }, { replace: true })
     toast.success('Código leído', { description: texto })
   }, [setParams])
 
   const nuevoEscaneo = () => {
-    setCamaraActiva(false)
     setParams({}, { replace: true })
     setManual('')
   }
@@ -195,22 +192,8 @@ export default function Operaciones() {
       <div className="grid gap-6 xl:grid-cols-[380px_1fr]">
         <div className="space-y-4">
           <Card className="p-4">
-            <Tabs className="mb-4 w-full" valor={modo} onChange={(valor) => { setModo(valor); if (valor !== 'camara') setCamaraActiva(false) }} opciones={[{ valor: 'camara', etiqueta: 'Cámara', icono: Camera }, { valor: 'manual', etiqueta: 'Código', icono: Keyboard }]} />
-            {modo === 'camara' ? (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-xl border border-zinc-100 px-3 py-2.5 dark:border-white/10">
-                  <div>
-                    <div className="text-sm font-medium">Escáner de cámara</div>
-                    <div className="text-xs muted">{camaraActiva ? 'Cámara activa' : 'Cámara apagada'}</div>
-                  </div>
-                  <button type="button" role="switch" aria-checked={camaraActiva} aria-label={camaraActiva ? 'Apagar cámara' : 'Activar cámara'} onClick={() => setCamaraActiva((activa) => !activa)}
-                    className={cn('relative h-6 w-11 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900', camaraActiva ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-700')}>
-                    <span className={cn('absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform', camaraActiva ? 'translate-x-5' : 'translate-x-0.5')} />
-                  </button>
-                </div>
-                <QrScanner activo={camaraActiva && !codigo} onLeer={leer} />
-              </div>
-            ) : (
+            <Tabs className="mb-4 w-full" valor={modo} onChange={setModo} opciones={[{ valor: 'camara', etiqueta: 'Cámara', icono: Camera }, { valor: 'manual', etiqueta: 'Código', icono: Keyboard }]} />
+            {modo === 'camara' ? <QrScanner activo={!codigo} onLeer={leer} /> : (
               <form onSubmit={(e) => { e.preventDefault(); manual.trim() && leer(manual.trim()) }} className="space-y-3">
                 <Input autoFocus placeholder="HC-XXXXXXXXXX" className="h-12 text-center font-mono text-lg tracking-widest uppercase" value={manual} onChange={(e) => setManual(e.target.value)} />
                 <Button type="submit" className="w-full" icono={Search}>Buscar reserva</Button>
@@ -222,7 +205,7 @@ export default function Operaciones() {
             <h3 className="mb-2 px-1 text-sm font-semibold">Llegadas y salidas de hoy</h3>
             <div className="space-y-1">
               {[...(hoy?.llegadas ?? []).map((m) => ({ ...m, tipo: 'Llega' })), ...(hoy?.salidas ?? []).filter((m) => m.estado === 'En Curso').map((m) => ({ ...m, tipo: 'Sale' }))].map((m) => (
-                <button key={m.tipo + m.idReserva} onClick={() => { setCamaraActiva(false); setParams({ codigo: m.codigoQR }) }}
+                <button key={m.tipo + m.idReserva} onClick={() => setParams({ codigo: m.codigoQR })}
                   className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-zinc-50 dark:hover:bg-white/[0.03]', codigo === m.codigoQR && 'bg-brand-50 dark:bg-brand-500/10')}>
                   <Avatar nombre={m.huesped} className="size-8" />
                   <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{m.huesped}</div><div className="text-xs muted">Hab. {m.habitaciones}</div></div>

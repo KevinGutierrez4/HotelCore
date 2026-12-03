@@ -7,17 +7,13 @@ export default function QrScanner({ onLeer, activo }) {
   const id = 'qr-' + useId().replace(/:/g, '')
   const onLeerActual = useRef(onLeer)
   const procesado = useRef(false)
-  const [estado, setEstado] = useState('apagado')
+  const [estado, setEstado] = useState('iniciando')
   const [error, setError] = useState('')
 
   useEffect(() => { onLeerActual.current = onLeer }, [onLeer])
 
   useEffect(() => {
-    if (!activo) {
-      setEstado('apagado')
-      setError('')
-      return
-    }
+    if (!activo) return
     let cancelado = false
     const qr = new Html5Qrcode(id, { verbose: false })
     procesado.current = false
@@ -51,13 +47,6 @@ export default function QrScanner({ onLeer, activo }) {
   return (
     <div className="relative mx-auto aspect-[4/3] max-h-80 overflow-hidden rounded-2xl bg-zinc-950">
       <div id={id} className="size-full [&_video]:size-full [&_video]:object-cover" />
-      {estado === 'apagado' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center text-white/70">
-          <CameraOff className="size-8" />
-          <p className="text-sm">Cámara apagada</p>
-          <p className="text-xs text-white/50">Activa el interruptor para escanear un código QR.</p>
-        </div>
-      )}
       {estado === 'leyendo' && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <div className="relative size-56">
